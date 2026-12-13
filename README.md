@@ -21,7 +21,7 @@ ZTE 中兴路由器 Telnet / SSH 持久化工具包
 
 完成本项目的 SSH 持久化后，可以直接部署基于原厂固件运行的第三方扩展应用（不刷机、不改只读根分区）：
 
-- **[zxproxy](https://github.com/geekdex/zxproxy)**：专为 SR7410 打造的轻量级纯 Rust 代理核心（~2 MB 静态二进制 / ~2 MB 内存），支持 `VLESS + TLS + WS`、`REALITY` 与 `xtls-rprx-vision`，内置仅限内网访问的 Web 管理面板（支持多域名分组独立指定出口、一键测速排序与一键开关透明代理），未匹配域名 100% 走原厂 FFE 硬件高速转发。
+- **[uniproxy](https://github.com/geekdex/uniproxy)**：面向通用 Linux 与路由器的极致轻量透明分流代理。内置仅限内网访问的 Web 管理面板（支持多域名分组独立指定出口、一键测速排序与一键开关透明代理），未匹配域名 100% 走原厂 FFE 硬件高速转发。
 
 ---
 
