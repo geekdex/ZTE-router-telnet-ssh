@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""SR7410 (V1.0.0.8B1.8000) 专有一键式 SSH 管理工具
+"""ZTE 路由器（SR7410 / SR7420 / SR7110 等）一键式 Telnet/SSH 管理工具
 
 支持全离线运行：
 1. unlock-telnet   : 解密 config.bin，开启 LAN Telnet 并提取密码
@@ -16,11 +16,11 @@ from pathlib import Path
 import sys
 import xml.etree.ElementTree as ET
 
-# 引入本目录下的 sr7410 模块
+# 引入本目录下的 core 模块
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from sr7410.config import prepare, telnet_row
-from sr7410.router import main as router_main
-from sr7410.runtime import build as runtime_build
+from core.config import MODEL_ALIASES, prepare, telnet_row
+from core.router import main as router_main
+from core.runtime import build as runtime_build
 
 
 def extract_lan_ip(xml_bytes: bytes) -> str:
@@ -44,13 +44,14 @@ def cmd_unlock_telnet(args):
     if not source.is_file():
         sys.exit(f"错误：配置文件不存在: {source}")
     os.umask(0o077)
-    report = prepare(source, output_dir)
+    report = prepare(source, output_dir, model=args.model)
     xml_data = (output_dir / "config-original.xml").read_bytes()
     vals = telnet_row(xml_data)
     lan_ip = extract_lan_ip(xml_data)
     
     print("\n" + "=" * 50)
     print("✅ Telnet 配置解锁成功！")
+    print(f"匹配机型密钥    : {report['profile']}")
     print(f"路由器内网 IP   : {lan_ip} (从配置中自动识别)")
     print(f"Telnet 端口号   : {vals.get('TS_Port', '23')}")
     print(f"Telnet 用户名   : {vals.get('TS_UName', 'root')}")
@@ -75,9 +76,11 @@ def cmd_build_runtime(args):
 
 def main():
     if len(sys.argv) > 1 and sys.argv[1] == "unlock-telnet":
-        parser = argparse.ArgumentParser(description="解密并修改 SR7410 备份配置，开启 LAN Telnet")
+        parser = argparse.ArgumentParser(description="解密并修改 ZTE 路由器备份配置，开启 LAN Telnet")
         parser.add_argument("action", choices=["unlock-telnet"])
         parser.add_argument("config", help="从路由器后台导出的 config.bin")
+        parser.add_argument("--model", choices=["auto", *MODEL_ALIASES.keys()], default="auto",
+                            help="指定型号密钥（默认 auto 自动识别）")
         parser.add_argument("--output-dir", default="private/telnet", help="输出目录 (默认 private/telnet)")
         args = parser.parse_args()
         cmd_unlock_telnet(args)

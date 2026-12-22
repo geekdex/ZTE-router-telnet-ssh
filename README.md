@@ -1,19 +1,21 @@
 # ZTE-router-telnet-ssh
 
+**中文** | [English](README.en.md)
+
 ZTE 中兴路由器 Telnet / SSH 持久化工具包
 
-**适用型号**：`SR7410`（问天 BE7200 Pro+）、`SR7420`（大问天 BE7200 MAX）均已验证，SoC: Sanechips `ZX279133` AArch64。  
-**核心特性**：全离线运行时（免联网）、零日志无磨损、全流程幂等、防跳步阻断、开机静默自启。
-**其他型号**: 请自行验证，欢迎提交 PR 补充！
+**已验证型号**：`SR7410`（问天 BE7200 Pro+）、`SR7420`（大问天 BE7200 MAX）、`SR7110`（晴天 BE5100 Pro+）。  
+**特性**：全离线、多机型密钥自动识别、零日志、幂等可重跑、开机静默自启。其他型号欢迎提 Issue / PR。
 
-可行性验证记录：
-- `2026.12.18`: `SR7420` 问天 BE7200 MAX 系统内升级固件至 `V1.0.0.3B6.8000` 可以完整保留telnet解锁、SSH持久化环境，已安装的AdGuard Home也能继续正常运行。 由贡献者 [@tesssar](https://github.com/tesssar) 补充实现并验证
-- `2026.12.05`: `SR7420` 问天 BE7200 MAX 的 `V1.0.0.2B4.8000` 由贡献者 [@tesssar](https://github.com/tesssar) 补充实现并验证
-- `项目创建时`: `SR7410` 问天 BE 7200 Pro + 的 `V1.0.0.8B1.8000` 和 `V1.0.0.8B2.8000` 作者亲测成功
+验证记录：
+- `2026.12.18` `SR7420` `V1.0.0.3B6.8000`：系统内升级后完整保留 Telnet 解锁、SSH 与 AdGuard Home（[@tesssar](https://github.com/tesssar)）
+- `2026.12.17` `SR7110` `V1.0.0.4B8.8000`：全流程与重启后 `verify-ssh` 通过；恢复原厂 `config.bin` 关 Telnet 后 SSH/Mesh/后台均正常（`/Plugin` 约 24MB 可用，[@hrzg-gh](https://github.com/hrzg-gh)，[Issue #3](https://github.com/geekdex/ZTE-router-telnet-ssh/issues/3)）
+- `2026.12.05` `SR7420` `V1.0.0.2B4.8000`：验证通过（[@tesssar](https://github.com/tesssar)）
+- `初期版本` `SR7410` `V1.0.0.8B1.8000` / `V1.0.0.8B2.8000`：作者实测通过
 
 ---
 
-> **免责声明**：这是一个业余项目，风险自负，不提供任何担保。修改设备配置或开启底层权限可能违反厂商条款、运营商条款或当地法律法规。本项目不是商业产品，没有客服，也不提供任何担保；与中兴（ZTE）及任何运营商均无关联。操作前请自行备份原厂配置。
+> **免责声明**：本项目为业余开源工具，由社区网友共同维护，仅限合法授权的自有设备学习与研究。项目按“原样（AS IS）”提供，无任何担保或技术支持，与中兴（ZTE）及任何运营商均无关联。因使用本项目引发的任何设备损坏、数据丢失、违反厂商/运营商条款或法律风险，均由使用者自行承担；操作前请务必备份原厂配置。
 
 ---
 
@@ -27,12 +29,12 @@ ZTE 中兴路由器 Telnet / SSH 持久化工具包
 
 ## 关键原理与设计要点
 
-- **Telnet 解锁**：`config.bin` 使用标准 Type 4 格式（AES-256-CBC）加密，出厂内置账号 `root`，密码 `abc123!@#`。将 `TS_Enable` 与 `Lan_Enable` 置 1 即可开启内网 Telnet（自动自适应当前网关 IP）。
-- **独立运行时**：原厂 libc 裁剪严重且缺少 PTY 支持。工具内置预编译重定位的 **Dropbear 2025.89 + Glibc 2.27** 独立运行时至 `/Plugin/sr7410-ssh`（JFFS2 持久闪存分区），挂载独立 devpts，不碰只读根分区。
-- **开机自启**：利用 `/Plugin/dlspeed_rt/dlspeed_monitor.sh` 注入 Hook，开机由系统守护进程拉起 Dropbear。该链路依赖原厂测速插件 `dlspeedplugind` 启动 monitor，而 monitor 仅在配置项 `DLSPEEDPLUGIN.Enable = 1` 时被启动；因此工具在解锁配置时会确保该值为 1——原本为 1 不做改动，配置表不存在时跳过，为 0 时置 1，避免因该开关未开启导致重启后 Dropbear 不被拉起。
-- **UID 0 超级用户**：系统实际最高权限账号名为 **`Z500_w9bZ`**（末尾含大写 Z，共 9 位；BusyBox `ls -l` 默认只截取显示前 8 位导致常被误写为 `Z500_w9b`）。
-- **零日志设计**：Dropbear 使用 `-E` 将日志定向至 stderr 并由外部直接丢弃到 `/dev/null`，不生成磁盘/RAM 日志文件，无任何后台轮询休眠脚本，**长期运行 0 内存增长、0% CPU 空转**。
-- **防呆与幂等**：支持任意重复执行，配置与公钥自动增量同步；未解锁 Telnet 或未安装前置依赖时自动阻断并提示。
+- **Telnet 解锁与机型识别**：`config.bin` 为无外层机型头的 Type 4（AES-256-CBC）密文。默认按 `devices/*.json` 的 `order` 顺序轮询（`SR7410`/`SR7420` 优先，其次 `SR7110`），以**解压 + 双 CRC32 + 长度 + XML 校验**确认匹配密钥，再做原文件/修改文件双向往返校验；也可用 `--model` 显式指定。仅将 `TS_Enable`、`Lan_Enable` 置 1（保持 `Wan_Enable=0`）。
+- **独立运行时**：部署预编译 **Dropbear 2025.89 + Glibc 2.27** 到 `/Plugin/sr7410-ssh`（为兼容已部署设备保留该路径），挂载独立 `devpts`，不改只读根分区。
+- **目录结构**：核心逻辑在 `core/`，机型密钥独立放在 `devices/*.json`（新增机型只需加一个 JSON 文件）；入口为 `manage.py`。
+- **开机自启**：Hook `/Plugin/dlspeed_rt/dlspeed_monitor.sh`。该脚本仅在 `DLSPEEDPLUGIN.Enable = 1` 时由 `dlspeedplugind` 拉起，解锁配置时会自动置 1（已为 1 不动，无此表跳过）。
+- **UID 0 账号**：实际为 **`Z500_w9bZ`**（9 位，末尾大写 `Z`；BusyBox `ls -l` 会截断显示为 8 位）。
+- **零日志 & 幂等**：Dropbear 日志丢弃至 `/dev/null`，无轮询脚本；支持重复执行，缺前置步骤会自动阻断提示。
 
 ---
 
@@ -76,9 +78,10 @@ pip install -r requirements.txt
 2. 运行解密与配置生成命令：
    ```bash
    uv run manage.py unlock-telnet config.bin
+   # 若需显式指定机型密钥：uv run manage.py unlock-telnet --model sr7110 config.bin
    # 若使用传统 pip 环境：python3 manage.py unlock-telnet config.bin
    ```
-   _脚本会自动识别当前内网 IP、Telnet 账号密码，并在 `private/telnet/` 下生成待恢复配置。_
+   _脚本会自动匹配机型密钥（`SR7410`/`SR7420`/`SR7110`）、识别内网 IP 与 Telnet 账号密码，并在 `private/telnet/` 下生成待恢复配置。_
 
 ---
 

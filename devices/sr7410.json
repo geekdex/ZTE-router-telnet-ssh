@@ -1,0 +1,8 @@
+{
+  "id": "sr7410",
+  "aliases": ["sr7420"],
+  "profile": "ZXSLC SR7410 / SR7420",
+  "key": "SR7410Key80748010",
+  "iv": "SR7410Iv80748010",
+  "order": 10
+}
