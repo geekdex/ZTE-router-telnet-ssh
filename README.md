@@ -7,8 +7,8 @@ ZTE 中兴路由器 Telnet / SSH 持久化工具包
 **其他型号**: 请自行验证，欢迎提交 PR 补充！
 
 可行性验证记录：
-
-- `2026.12.05`: `SR7420`（大问天 BE7200 MAX）由贡献者 [@tesssar](https://github.com/tesssar) 补充实现并验证
+- `2026.12.18`: `SR7420` 问天 BE7200 MAX 系统内升级固件至 `V1.0.0.3B6.8000` 可以完整保留telnet解锁、SSH持久化环境，已安装的AdGuard Home也能继续正常运行。 由贡献者 [@tesssar](https://github.com/tesssar) 补充实现并验证
+- `2026.12.05`: `SR7420` 问天 BE7200 MAX 的 `V1.0.0.2B4.8000` 由贡献者 [@tesssar](https://github.com/tesssar) 补充实现并验证
 - `项目创建时`: `SR7410` 问天 BE 7200 Pro + 的 `V1.0.0.8B1.8000` 和 `V1.0.0.8B2.8000` 作者亲测成功
 
 ---
