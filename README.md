@@ -77,7 +77,7 @@ pip install -r requirements.txt
 
 ### 步骤 1：导出配置并解锁 Telnet
 
-1. 登录路由器后台（如 `http://192.168.0.1`），进入【管理】$\rightarrow$【配置管理】$\rightarrow$【备份配置】，下载保存为 `config.bin`。
+1. 登录路由器后台（如 `http://192.168.0.1`），进入【管理】 → 【配置管理】 → 【备份配置】，下载保存为 `config.bin`。
 2. 运行解密与配置生成命令：
    ```bash
    uv run manage.py unlock-telnet config.bin
@@ -90,7 +90,7 @@ pip install -r requirements.txt
 
 ### 步骤 2：在后台恢复配置开启 Telnet
 
-1. 回到路由器后台：【管理】$\rightarrow$【配置管理】$\rightarrow$【恢复配置】。
+1. 回到路由器后台：【管理】 → 【配置管理】 → 【恢复配置】。
 2. 选择上传刚生成的 `private/telnet/config-telnet-lan-only.bin`。
 3. 点击“恢复配置”，等待路由器自动重启（约 1 分钟）。
 
