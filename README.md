@@ -8,10 +8,13 @@ ZTE 中兴路由器 Telnet / SSH 持久化工具包
 **特性**：全离线、多机型密钥自动识别、零日志、幂等可重跑、开机静默自启。其他型号欢迎提 Issue / PR。
 
 验证记录：
-- `2026.12.18` `SR7420` `V1.0.0.3B6.8000`：系统内升级后完整保留 Telnet 解锁、SSH 与 AdGuard Home（[@tesssar](https://github.com/tesssar)）
-- `2026.12.17` `SR7110` `V1.0.0.4B8.8000`：全流程与重启后 `verify-ssh` 通过；恢复原厂 `config.bin` 关 Telnet 后 SSH/Mesh/后台均正常（`/Plugin` 约 24MB 可用，[@hrzg-gh](https://github.com/hrzg-gh)，[Issue #3](https://github.com/geekdex/ZTE-router-telnet-ssh/issues/3)）
-- `2026.12.05` `SR7420` `V1.0.0.2B4.8000`：验证通过（[@tesssar](https://github.com/tesssar)）
-- `初期版本` `SR7410` `V1.0.0.8B1.8000` / `V1.0.0.8B2.8000`：作者实测通过
+
+| 日期         | 型号     | 固件版本                              | 验证说明                                                                                                         | 来源                                                                                                                                                                              |
+| :----------- | :------- | :------------------------------------ | :--------------------------------------------------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 初期版本     | `SR7410` | `V1.0.0.8B1.8000` / `V1.0.0.8B2.8000` | 作者实测通过                                                                                                     | 作者                                                                                                                                                                              |
+| `2026.12.05` | `SR7420` | `V1.0.0.2B4.8000`                     | 验证通过                                                                                                         | [@tesssar](https://github.com/tesssar) · [Issue #1](https://github.com/geekdex/ZTE-router-telnet-ssh/issues/1) / [PR #2](https://github.com/geekdex/ZTE-router-telnet-ssh/pull/2) |
+| `2026.12.17` | `SR7110` | `V1.0.0.4B8.8000`                     | 全流程与重启后 `verify-ssh` 通过；恢复原厂 `config.bin` 关 Telnet 后 SSH/Mesh/后台正常（`/Plugin` 约 24MB 可用） | [@hrzg-gh](https://github.com/hrzg-gh) · [Issue #3](https://github.com/geekdex/ZTE-router-telnet-ssh/issues/3)                                                                    |
+| `2026.12.18` | `SR7420` | `V1.0.0.3B6.8000`                     | 系统内升级后完整保留 Telnet 解锁、SSH 与 AdGuard Home                                                            | [@tesssar](https://github.com/tesssar) · [PR #4](https://github.com/geekdex/ZTE-router-telnet-ssh/pull/4)                                                                         |
 
 ---
 
@@ -173,8 +176,6 @@ ssh sr7410
 
 ---
 
-
 ## 开源协议
 
 本项目基于 **[MIT License](https://opensource.org/licenses/MIT)** 开源（集成的第三方开源软件包如 Dropbear、Entware Glibc 等遵循其各自原许可协议）：免费使用、修改与分发，按“现状（AS IS）”提供，不附带任何担保。
-  

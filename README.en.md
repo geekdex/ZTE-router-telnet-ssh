@@ -8,10 +8,13 @@ Persistent Telnet / SSH toolkit for stock-firmware ZTE routers.
 **Features**: offline, auto model-key detection, zero-log, idempotent, silent boot autostart. Other models welcome via Issue / PR.
 
 Verification log:
-- `2026.12.18` `SR7420` `V1.0.0.3B6.8000`: in-system upgrade kept Telnet unlock, SSH, and AdGuard Home working ([@tesssar](https://github.com/tesssar))
-- `2026.12.17` `SR7110` `V1.0.0.4B8.8000`: full flow & post-reboot `verify-ssh` passed; restoring stock `config.bin` closed Telnet while SSH/Mesh/admin stayed fine (~24MB free in `/Plugin`, [@hrzg-gh](https://github.com/hrzg-gh), [Issue #3](https://github.com/geekdex/ZTE-router-telnet-ssh/issues/3))
-- `2026.12.05` `SR7420` `V1.0.0.2B4.8000`: verified ([@tesssar](https://github.com/tesssar))
-- `Initial` `SR7410` `V1.0.0.8B1.8000` / `V1.0.0.8B2.8000`: verified by author
+
+| Date         | Model    | Firmware                              | Notes                                                                                                                                              | Source                                                                                                                                                                            |
+| :----------- | :------- | :------------------------------------ | :------------------------------------------------------------------------------------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Initial      | `SR7410` | `V1.0.0.8B1.8000` / `V1.0.0.8B2.8000` | Verified                                                                                                                                           | Author                                                                                                                                                                            |
+| `2026.12.05` | `SR7420` | `V1.0.0.2B4.8000`                     | Verified                                                                                                                                           | [@tesssar](https://github.com/tesssar) · [Issue #1](https://github.com/geekdex/ZTE-router-telnet-ssh/issues/1) / [PR #2](https://github.com/geekdex/ZTE-router-telnet-ssh/pull/2) |
+| `2026.12.17` | `SR7110` | `V1.0.0.4B8.8000`                     | Full flow & post-reboot `verify-ssh` passed; restoring stock `config.bin` closed Telnet while SSH/Mesh/admin stayed fine (~24MB free in `/Plugin`) | [@hrzg-gh](https://github.com/hrzg-gh) · [Issue #3](https://github.com/geekdex/ZTE-router-telnet-ssh/issues/3)                                                                    |
+| `2026.12.18` | `SR7420` | `V1.0.0.3B6.8000`                     | In-system upgrade kept Telnet unlock, SSH, and AdGuard Home working                                                                                | [@tesssar](https://github.com/tesssar) · [PR #4](https://github.com/geekdex/ZTE-router-telnet-ssh/pull/4)                                                                         |
 
 ---
 
@@ -47,13 +50,13 @@ After persistent SSH is set up, you can deploy userspace extensions on stock fir
 
 ### 2. Files Written on Router
 
-| Path on router | Mode | Purpose |
-| :--- | :---: | :--- |
-| `/Plugin/sr7410-ssh/` | `0700` | Persistent SSH root (Dropbear, libs, keys) |
-| `/Plugin/sr7410-ssh/authorized_keys` | `0600` | Authorized SSH public keys |
-| `/Plugin/sr7410-ssh/autostart.enabled` | `0600` | Autostart enable flag |
-| `/Plugin/dlspeed_rt/dlspeed_monitor.sh` | `0755` | Monitor script with autostart hook |
-| `/var/sr7410-ssh/dropbear.pid` | `0600` | Dropbear PID file (RAM only) |
+| Path on router                          |  Mode  | Purpose                                    |
+| :-------------------------------------- | :----: | :----------------------------------------- |
+| `/Plugin/sr7410-ssh/`                   | `0700` | Persistent SSH root (Dropbear, libs, keys) |
+| `/Plugin/sr7410-ssh/authorized_keys`    | `0600` | Authorized SSH public keys                 |
+| `/Plugin/sr7410-ssh/autostart.enabled`  | `0600` | Autostart enable flag                      |
+| `/Plugin/dlspeed_rt/dlspeed_monitor.sh` | `0755` | Monitor script with autostart hook         |
+| `/var/sr7410-ssh/dropbear.pid`          | `0600` | Dropbear PID file (RAM only)               |
 
 ---
 
@@ -79,7 +82,7 @@ pip install -r requirements.txt
    # Optional explicit model key: uv run manage.py unlock-telnet --model sr7110 config.bin
    # With pip venv: python3 manage.py unlock-telnet config.bin
    ```
-   *Auto-detects the model key (`SR7410`/`SR7420`/`SR7110`), LAN IP, and Telnet credentials, then writes the patched config to `private/telnet/`.*
+   _Auto-detects the model key (`SR7410`/`SR7420`/`SR7110`), LAN IP, and Telnet credentials, then writes the patched config to `private/telnet/`._
 
 ### Step 2: Restore Config to Enable Telnet
 
@@ -129,7 +132,7 @@ chmod 600 ~/.ssh/sr7410_ed25519
 ssh sr7410
 ```
 
-*(Tip: after confirming SSH works and rebooting once for `verify-ssh`, you can restore your original `config.bin` to close Telnet again; SSH remains active.)*
+_(Tip: after confirming SSH works and rebooting once for `verify-ssh`, you can restore your original `config.bin` to close Telnet again; SSH remains active.)_
 
 ---
 
