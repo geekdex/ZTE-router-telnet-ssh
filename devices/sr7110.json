@@ -1,7 +1,9 @@
 {
   "id": "sr7110",
-  "aliases": [],
-  "profile": "ZXSLC SR7110",
+  "aliases": [
+    "sr7310"
+  ],
+  "profile": "ZXSLC SR7110 / SR7310",
   "key": "SR7110Key80718010",
   "iv": "SR7110Iv80718010",
   "order": 20

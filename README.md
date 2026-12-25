@@ -4,7 +4,7 @@
 
 ZTE 中兴路由器 Telnet / SSH 持久化工具包
 
-**已验证型号**：`SR7410`（问天 BE7200 Pro+）、`SR7420`（大问天 BE7200 MAX）、`SR7110`（晴天 BE5100 Pro+）。  
+**已验证型号**：`SR7410`（问天 BE7200 Pro+）、`SR7420`（大问天 BE7200 MAX）、`SR7110`（晴天 BE5100 Pro+）、`SR7310`（问天 BE6800 Pro+）。  
 **特性**：全离线、多机型密钥自动识别、零日志、幂等可重跑、开机静默自启。其他型号欢迎提 Issue / PR。
 
 验证记录：
@@ -15,6 +15,7 @@ ZTE 中兴路由器 Telnet / SSH 持久化工具包
 | `2026.12.05` | `SR7420` | `V1.0.0.2B4.8000`                     | 验证通过                                                                                                         | [@tesssar](https://github.com/tesssar) · [Issue #1](https://github.com/geekdex/ZTE-router-telnet-ssh/issues/1) / [PR #2](https://github.com/geekdex/ZTE-router-telnet-ssh/pull/2) |
 | `2026.12.17` | `SR7110` | `V1.0.0.4B8.8000`                     | 全流程与重启后 `verify-ssh` 通过；恢复原厂 `config.bin` 关 Telnet 后 SSH/Mesh/后台正常（`/Plugin` 约 24MB 可用） | [@hrzg-gh](https://github.com/hrzg-gh) · [Issue #3](https://github.com/geekdex/ZTE-router-telnet-ssh/issues/3)                                                                    |
 | `2026.12.18` | `SR7420` | `V1.0.0.3B6.8000`                     | 系统内升级后完整保留 Telnet 解锁、SSH 与 AdGuard Home                                                            | [@tesssar](https://github.com/tesssar) · [PR #4](https://github.com/geekdex/ZTE-router-telnet-ssh/pull/4)                                                                         |
+| `2026.12.24` | `SR7310` | `V1.0.0.4B8.8000` | 复用 SR7110 密钥，Telnet + SSH + 开机自启全流程与重启后 `verify-ssh` 通过；无需 `DLSPEEDPLUGIN.Enable` 适配 | [@xedema-x](https://github.com/xedema-x) · [Issue #5](https://github.com/geekdex/ZTE-router-telnet-ssh/issues/5) |
 
 ---
 
