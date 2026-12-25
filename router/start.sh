@@ -53,6 +53,22 @@ attempt=0
 until ip -4 addr show br0 2>/dev/null | grep -Fq "inet $SSH_LAN_IP/"; do
     attempt=$((attempt + 1))
     [ "$attempt" -lt 120 ] || { echo "LAN address not ready" >&2; exit 1; }
+    # br0 can receive a different address while the payload is transferred
+    # (e.g. factory reset followed by mesh rejoin). Re-read br0 periodically
+    # and update settings.conf so we do not wait for a stale address.
+    case "$attempt" in 10|40|80)
+        current=$(ip -4 addr show br0 2>/dev/null | awk '/inet / {print $2; exit}' | cut -d/ -f1)
+        if [ -n "$current" ] && [ "$current" != "$SSH_LAN_IP" ]; then
+            {
+                printf "SSH_LAN_IP='%s'\n" "$current"
+                printf "SSH_PORT='%s'\n" "$SSH_PORT"
+            } > "$BASE/settings.conf.new"
+            chmod 600 "$BASE/settings.conf.new"
+            mv "$BASE/settings.conf.new" "$BASE/settings.conf"
+            SSH_LAN_IP=$current
+        fi
+        ;;
+    esac
     sleep 1
 done
 if [ ! -s "$BASE/dropbear_ed25519_host_key" ]; then

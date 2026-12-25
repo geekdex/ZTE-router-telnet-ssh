@@ -77,11 +77,14 @@ def local_address(host):
 
 @contextmanager
 def payload_server(payload: bytes, bind_address: str, router_address: str):
+    # A single-use random token plus a LAN-only bind is sufficient here.
+    # Requiring the exact router source IP breaks multi-interface / mesh agents
+    # whose wget may leave via br0 or another interface address.
     token = "/" + secrets.token_urlsafe(24) + "/payload"
 
     class Handler(BaseHTTPRequestHandler):
         def do_GET(self):
-            if self.path != token or self.client_address[0] != router_address:
+            if self.path != token:
                 self.send_error(404)
                 return
             self.send_response(200)
@@ -106,6 +109,7 @@ def payload_server(payload: bytes, bind_address: str, router_address: str):
 
 
 def transfer(shell, host: str, bind_address: str, payload: bytes, target: str):
+    print(f"Host HTTP transfer bound to {bind_address} ({len(payload)} bytes)")
     with payload_server(payload, bind_address, host) as url:
         shell.run("wget -q -O " + shlex.quote(target) + " " + shlex.quote(url), timeout=60)
     # The stock BusyBox has hexdump but lacks sha256sum/base64. Compare every byte

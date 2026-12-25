@@ -16,6 +16,16 @@ case "$action" in
 enable)
     [ "$(id -u)" = 0 ] && [ -f "$BASE/VERSION" ] || exit 1
     if [ -f "$STATE" ]; then
+        if [ ! -e "$OVERRIDE" ] && [ ! -L "$OVERRIDE" ]; then
+            # A factory reset or partial cleanup may remove /Plugin/apps while
+            # our snapshot in /Plugin/sr7410-ssh survives. Restore the override
+            # from our own snapshot before verifying ownership.
+            mkdir -p /Plugin/apps
+            [ ! -e "$OVERRIDE.new" ] && [ ! -L "$OVERRIDE.new" ] || exit 1
+            cp "$STATE" "$OVERRIDE.new"
+            chmod 600 "$OVERRIDE.new"
+            mv "$OVERRIDE.new" "$OVERRIDE"
+        fi
         verify_owned || { echo "Boot bundle changed; refusing to overwrite it" >&2; exit 1; }
         tar -zxf "$OVERRIDE" -C /Plugin/
         chmod 755 /Plugin/dlspeed_rt/dlspeed_monitor.sh 2>/dev/null || true
