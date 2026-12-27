@@ -4,7 +4,7 @@
 
 Persistent Telnet / SSH toolkit for stock-firmware ZTE routers.
 
-**Verified**: `SR7410` (BE7200 Pro+), `SR7420` (BE7200 MAX), `SR7110` (BE5100 Pro+), `SR7310` (BE6800 Pro+).  
+**Verified**: `SR7410` (BE7200 Pro+), `SR7420` (BE7200 MAX), `SR7110` (BE5100 Pro+), `SR7110_Black` (BE5100 Pro+ Black), `SR7310` (BE6800 Pro+).  
 **Features**: offline, auto model-key detection, zero-log, idempotent, silent boot autostart. Other models welcome via Issue / PR.
 
 Verification log:
@@ -16,6 +16,7 @@ Verification log:
 | `2026.12.17` | `SR7110` | `V1.0.0.4B8.8000`                     | Full flow & post-reboot `verify-ssh` passed; restoring stock `config.bin` closed Telnet while SSH/Mesh/admin stayed fine (~24MB free in `/Plugin`) | [@hrzg-gh](https://github.com/hrzg-gh) · [Issue #3](https://github.com/geekdex/ZTE-router-telnet-ssh/issues/3)                                                                    |
 | `2026.12.18` | `SR7420` | `V1.0.0.3B6.8000`                     | In-system upgrade kept Telnet unlock, SSH, and AdGuard Home working                                                                                | [@tesssar](https://github.com/tesssar) · [PR #4](https://github.com/geekdex/ZTE-router-telnet-ssh/pull/4)                                                                         |
 | `2026.12.24` | `SR7310` | `V1.0.0.4B8.8000` | Reuses SR7110 key; full flow and post-reboot `verify-ssh` passed; no `DLSPEEDPLUGIN.Enable` tweak needed | [@xedema-x](https://github.com/xedema-x) · [Issue #5](https://github.com/geekdex/ZTE-router-telnet-ssh/issues/5) |
+| `2026.12.25` | `SR7110_Black` | `V1.0.0.4B8.8000` | BE5100 Pro+ Black reuses SR7110 key; factory-reset reinstall, full flow and post-reboot `verify-ssh` passed | [@xedema-x](https://github.com/xedema-x) · [Issue #7](https://github.com/geekdex/ZTE-router-telnet-ssh/issues/7) |
 
 ---
 

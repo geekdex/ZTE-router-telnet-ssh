@@ -57,7 +57,8 @@ class Shell:
         pattern = rb"\r?\n" + end.encode() + rb":([0-9]+)\r?\n"
         index, match, data = self.connection.expect([pattern], timeout)
         if index < 0:
-            raise RemoteError("Remote command timed out; inspect the router before retrying")
+            raise RemoteError("Remote command timed out; last output: " +
+                              data.decode("utf-8", "replace")[-800:])
         starts = list(re.finditer(rb"\r?\n" + start.encode() + rb"\r?\n", data))
         if not starts:
             raise RemoteError("Remote command start marker missing")

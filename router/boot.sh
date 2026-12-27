@@ -5,6 +5,7 @@ umask 077
 BASE=/Plugin/sr7410-ssh
 STOCK=/etc/dlspeed_rt.tar.gz
 OVERRIDE=/Plugin/apps/dlspeed_rt.tar.gz
+MONITOR=/Plugin/dlspeed_rt/dlspeed_monitor.sh
 STATE="$BASE/boot-created.tar.gz"
 action=status
 [ "$#" -eq 0 ] || action=$1
@@ -12,13 +13,31 @@ verify_owned() {
     [ -f "$STATE" ] && [ -f "$OVERRIDE" ] && [ ! -L "$OVERRIDE" ] &&
         cmp -s "$OVERRIDE" "$STATE"
 }
+hook_ok() {
+    [ -f "$MONITOR" ] && grep -Fq 'SR7410 SSH AUTOSTART' "$MONITOR"
+}
 case "$action" in
 enable)
     [ "$(id -u)" = 0 ] && [ -f "$BASE/VERSION" ] || exit 1
     if [ -f "$STATE" ]; then
+        if [ ! -e "$OVERRIDE" ] && [ ! -L "$OVERRIDE" ]; then
+            # A factory reset or partial cleanup may remove /Plugin/apps while
+            # our snapshot in /Plugin/sr7410-ssh survives. Restore the override
+            # from our own snapshot before verifying ownership.
+            mkdir -p /Plugin/apps
+            [ ! -e "$OVERRIDE.new" ] && [ ! -L "$OVERRIDE.new" ] || exit 1
+            cp "$STATE" "$OVERRIDE.new"
+            chmod 600 "$OVERRIDE.new"
+            mv "$OVERRIDE.new" "$OVERRIDE"
+        fi
         verify_owned || { echo "Boot bundle changed; refusing to overwrite it" >&2; exit 1; }
+        # /etc/dlspeed_tar.sh only unpacks when /Plugin/dlspeed_rt is absent,
+        # so a factory reset can leave the stock monitor on persistent flash
+        # while our override archive survives. Always re-extract and verify the
+        # on-flash hook here so enable-autostart repairs it without a reinstall.
         tar -zxf "$OVERRIDE" -C /Plugin/
-        chmod 755 /Plugin/dlspeed_rt/dlspeed_monitor.sh 2>/dev/null || true
+        chmod 755 "$MONITOR" 2>/dev/null || true
+        hook_ok || { echo "Autostart hook missing from $MONITOR" >&2; exit 1; }
         touch "$BASE/autostart.enabled"
         echo "Autostart already configured"
         exit 0
@@ -76,7 +95,11 @@ disable)
     ;;
 status)
     if [ -f "$BASE/autostart.enabled" ] && verify_owned; then
-        echo "Autostart enabled (reboot verification still required)"
+        if hook_ok; then
+            echo "Autostart enabled (reboot verification still required)"
+        else
+            echo "Autostart flag set but on-flash hook missing; run enable-autostart to repair"
+        fi
     else
         echo "Autostart disabled or bundle changed"
     fi
